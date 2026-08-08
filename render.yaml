@@ -1,0 +1,62 @@
+# Render Blueprint — deploys the MusicDNA API and its database in one step.
+#
+#   1. Push this repo to GitHub
+#   2. render.com → New → Blueprint → pick the repo
+#   3. Paste your Spotify credentials when prompted
+#
+# Secrets marked `sync: false` are asked for during setup and never stored
+# in the repository. Everything else is generated or wired automatically.
+#
+# The frontend deploys separately to Vercel — see README.
+
+databases:
+  - name: musicdna-db
+    databaseName: musicdna
+    plan: free
+    # Render's free Postgres expires after 30 days. Neon's free tier does
+    # not — see the README if you want something longer-lived.
+
+services:
+  - type: web
+    name: musicdna-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    envVars:
+      # Connection string is injected from the database above.
+      - key: MUSICDNA_DATABASE_URL
+        fromDatabase:
+          name: musicdna-db
+          property: connectionString
+
+      # Generated once by Render and kept stable across deploys.
+      # NOTE: changing JWT_SECRET later signs everyone out *and* makes
+      # stored Spotify tokens undecryptable — the encryption key derives
+      # from it. Let Render own this value.
+      - key: MUSICDNA_JWT_SECRET
+        generateValue: true
+      - key: MUSICDNA_INTERNAL_API_KEY
+        generateValue: true
+
+      # Classical ML rail only — keeps the container inside 512 MB.
+      - key: MUSICDNA_ML
+        value: "off"
+
+      # Your Vercel URL, e.g. https://musicdna.vercel.app
+      # Without this the browser blocks every API call.
+      - key: MUSICDNA_CORS_ORIGINS
+        sync: false
+
+      # From developer.spotify.com — optional, but needed to connect an
+      # account. The data-export upload works without them.
+      - key: MUSICDNA_SPOTIFY_CLIENT_ID
+        sync: false
+      - key: MUSICDNA_SPOTIFY_CLIENT_SECRET
+        sync: false
+
+      # Optional: sharper genres and the obscurity reading.
+      # Free key at https://www.last.fm/api/account/create
+      - key: MUSICDNA_LASTFM_API_KEY
+        sync: false

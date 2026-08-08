@@ -1,0 +1,8 @@
+# Model rail — optional. Install only what you need; each service
+# lazy-loads and degrades gracefully when its package is absent.
+# Keep MUSICDNA_ML=on in .env to enable.
+sentence-transformers>=3.0   # all-MiniLM-L6-v2 text embeddings (~90 MB)
+faiss-cpu>=1.8               # vector index (numpy fallback used otherwise)
+librosa>=0.10                # audio feature extraction
+# CLIP image embeddings (adds torch ~2 GB on disk — install deliberately):
+# open_clip_torch>=2.24

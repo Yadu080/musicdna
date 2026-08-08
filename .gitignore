@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.local
+backend/musicdna.db
+backend/data/
+.DS_Store
+
+# Private engineering notes — never published
+*.private.md
+.pytest_cache/
