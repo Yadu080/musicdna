@@ -119,7 +119,7 @@ export function LyricsPanel({ onSaved }: { onSaved: () => void }) {
             <h2 className="font-display text-2xl font-bold first-letter:uppercase">
               {result.dominant_emotion}
             </h2>
-            <span className="font-mono text-sm text-starlight">
+            <span className="font-mono text-sm text-jade">
               sentiment {result.sentiment > 0 ? "+" : ""}
               {result.sentiment.toFixed(3)}
             </span>
@@ -134,7 +134,7 @@ export function LyricsPanel({ onSaved }: { onSaved: () => void }) {
               <p className="text-sm text-muted">Themes</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {result.topics.map((t) => (
-                  <Badge key={t} tone="starlight">
+                  <Badge key={t} tone="accent">
                     {t}
                   </Badge>
                 ))}
@@ -203,7 +203,7 @@ export function ImagePanel({ onSaved }: { onSaved: () => void }) {
             const file = e.dataTransfer.files?.[0];
             if (file) void onFile(file);
           }}
-          className="mt-4 rounded-card border border-dashed border-line p-8 text-center transition-colors hover:border-faint"
+          className="mt-4 rounded-card border border-dashed border-line p-8 text-center transition-colors hover:border-edge"
         >
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -247,7 +247,7 @@ export function ImagePanel({ onSaved }: { onSaved: () => void }) {
             <h2 className="font-display text-2xl font-bold first-letter:uppercase">
               {result.mood}
             </h2>
-            <span className="font-mono text-sm text-starlight">
+            <span className="font-mono text-sm text-jade">
               {result.style}
             </span>
           </div>
@@ -288,7 +288,7 @@ export function ImagePanel({ onSaved }: { onSaved: () => void }) {
                 <dt className="font-mono text-[10px] uppercase tracking-widest text-faint">
                   {label}
                 </dt>
-                <dd className="mt-1 font-mono text-lg text-starlight">
+                <dd className="mt-1 font-mono text-lg text-jade">
                   {value.toFixed(3)}
                 </dd>
               </div>
@@ -367,7 +367,7 @@ export function PlaylistPanel({ onSaved }: { onSaved: () => void }) {
           {result.dominant_emotion && (
             <p className="mt-2 text-sm text-muted">
               They read as{" "}
-              <span className="text-starlight">{result.dominant_emotion}</span>.
+              <span className="text-jade">{result.dominant_emotion}</span>.
             </p>
           )}
           <div className="mt-6">
@@ -459,7 +459,7 @@ export function AudioPanel({ onSaved }: { onSaved: () => void }) {
             <h2 className="font-display text-3xl font-bold">
               {result.tempo_bpm} <span className="text-lg text-muted">BPM</span>
             </h2>
-            <span className="font-mono text-sm text-starlight">
+            <span className="font-mono text-sm text-jade">
               {result.beats_detected} beats · {result.duration_analyzed_s}s read
             </span>
           </div>
@@ -476,12 +476,12 @@ export function AudioPanel({ onSaved }: { onSaved: () => void }) {
                 <dt className="font-mono text-[10px] uppercase tracking-widest text-faint">
                   {label}
                 </dt>
-                <dd className="mt-1 font-mono text-lg text-starlight">
+                <dd className="mt-1 font-mono text-lg text-jade">
                   {value.toFixed(3)}
                 </dd>
-                <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-2">
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-sunken">
                   <div
-                    className="h-full rounded-full bg-ember"
+                    className="h-full rounded-full bg-jade"
                     style={{ width: `${Math.min(value, 1) * 100}%` }}
                   />
                 </div>

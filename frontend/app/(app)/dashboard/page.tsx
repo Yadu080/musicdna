@@ -4,6 +4,9 @@ import { redirect } from "next/navigation";
 
 import Image from "next/image";
 
+import ArchetypeBlend from "@/components/dashboard/ArchetypeBlend";
+import ReadingCard from "@/components/dashboard/Reading";
+import DiscoveryDial from "@/components/dashboard/DiscoveryDial";
 import FeatureRadar from "@/components/dashboard/FeatureRadar";
 import TraitMeters from "@/components/dashboard/TraitMeters";
 import SpotifyMark from "@/components/spotify/SpotifyMark";
@@ -33,12 +36,6 @@ export default async function DashboardPage() {
 
   const me = result.ok ? result.data : null;
   const profile = me?.music_profile ?? null;
-  const recs = profile
-    ? await backendFetch<{ recommendations: Recommendation[] }>(
-        "/recommendations",
-      )
-    : null;
-
   if (!me) {
     // Ask the API before blaming it.
     const alive = await backendReachable();
@@ -75,8 +72,8 @@ export default async function DashboardPage() {
   if (!profile) {
     return (
       <main className="mx-auto max-w-3xl px-6 py-24">
-        <div className="rounded-card border border-line bg-surface p-10 text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-starlight">
+        <div className="rounded-card border border-line bg-panel p-10 text-center">
+          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-jade">
             first light
           </p>
           <h1 className="mt-4 font-display text-3xl font-bold">
@@ -89,7 +86,7 @@ export default async function DashboardPage() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/import">
-              <Button size="lg" className="ember-glow">
+              <Button size="lg" className="">
                 Import from Spotify
               </Button>
             </Link>
@@ -127,13 +124,13 @@ export default async function DashboardPage() {
 
       {profile.source === "spotify" && insights && (
         <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">
-          <span className="text-success">
+          <span className="text-signal">
             <SpotifyMark />
           </span>
           Built from {insights.counts.artists} artists,{" "}
           {insights.counts.tracks} tracks and {insights.counts.playlists}{" "}
           playlists in your Spotify history.
-          <Link href="/import" className="text-starlight hover:underline">
+          <Link href="/import" className="text-jade hover:underline">
             Re-read
           </Link>
         </p>
@@ -141,32 +138,20 @@ export default async function DashboardPage() {
 
       <div className="mt-8 grid items-start gap-4 lg:grid-cols-[1.2fr_1fr]">
         {/* DNA card */}
-        <Card className="relative overflow-hidden">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl"
-            style={{
-              background:
-                "radial-gradient(circle, oklch(0.62 0.185 29), transparent 70%)",
-            }}
-          />
-          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-starlight">
-            musical archetype
-          </p>
-          <h2 className="mt-3 font-display text-4xl font-bold">{p.archetype}</h2>
-          <p className="mt-2 italic text-muted">"{p.tagline}"</p>
-          <div className="mt-8 max-w-md">
+        <div className="space-y-4">
+          <ArchetypeBlend personality={p} />
+          <Card>
             <TraitMeters traits={p.traits} />
-          </div>
-          {p.dominant_emotion && (
-            <p className="mt-6 text-sm text-muted">
-              Your own words read as{" "}
-              <span className="text-starlight">{p.dominant_emotion}</span> ·
-              spanning {p.genre_breadth} genre
-              {p.genre_breadth === 1 ? "" : "s"}
-            </p>
-          )}
-        </Card>
+            {p.dominant_emotion && (
+              <p className="mt-6 text-sm text-muted">
+                Your own words read as{" "}
+                <span className="text-jade">{p.dominant_emotion}</span> ·
+                spanning {p.genre_breadth} genre
+                {p.genre_breadth === 1 ? "" : "s"}
+              </p>
+            )}
+          </Card>
+        </div>
 
         {/* Radar */}
         <Card>
@@ -186,7 +171,7 @@ export default async function DashboardPage() {
           <h2 className="text-sm font-medium text-muted">Charted so far</h2>
           <div className="mt-4 flex flex-wrap gap-2">
             {profile.favorite_genres.map((g) => (
-              <Badge key={g} tone="starlight">
+              <Badge key={g} tone="accent">
                 {g}
               </Badge>
             ))}
@@ -200,7 +185,7 @@ export default async function DashboardPage() {
             <ol className="mt-6 space-y-4 border-t border-line pt-5">
               {profile.timeline.map((entry, i) => (
                 <li key={i} className="flex gap-4">
-                  <span className="w-28 shrink-0 font-mono text-xs text-starlight">
+                  <span className="w-28 shrink-0 font-mono text-xs text-jade">
                     {entry.era}
                   </span>
                   <p className="text-sm leading-relaxed text-muted">
@@ -212,89 +197,48 @@ export default async function DashboardPage() {
           )}
           <Link
             href="/profile"
-            className="mt-6 inline-block text-sm text-starlight hover:underline"
+            className="mt-6 inline-block text-sm text-jade hover:underline"
           >
             Refine your chart →
           </Link>
         </Card>
 
         {/* Recommendations */}
-        <Card>
-          <h2 className="text-sm font-medium text-muted">
-            Stars you haven't visited yet
-          </h2>
-          {recs && recs.recommendations.length > 0 ? (
-            <ul className="mt-4 divide-y divide-[var(--border)]">
-              {recs.recommendations.slice(0, 6).map((r) => (
-                <li
-                  key={r.id}
-                  className="flex items-center justify-between gap-4 py-3"
-                >
-                  <div>
-                    <p className="font-medium text-ink">{r.name}</p>
-                    <p className="text-xs text-muted">{r.genres.join(" · ")}</p>
-                  </div>
-                  <span className="shrink-0 font-mono text-xs text-starlight">
-                    {(r.score * 100).toFixed(0)}% match
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-4 text-sm text-muted">
-              Recommendations appear once your taste vector is computed.
-            </p>
-          )}
-        </Card>
+        <DiscoveryDial />
       </div>
 
       {insights && (
         <>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
-            <Card>
-              <h2 className="text-sm font-medium text-muted">
-                Distance from the charts
-              </h2>
-              <p className="mt-3 font-display text-2xl font-bold first-letter:uppercase">
-                {insights.obscurity.label}
-              </p>
-              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-surface-2">
-                <div
-                  className="h-full rounded-full bg-starlight"
-                  style={{ width: `${insights.obscurity.score * 100}%` }}
-                />
-              </div>
-              <p className="mt-3 text-sm text-muted">
-                Mean artist popularity{" "}
-                <span className="font-mono text-starlight">
-                  {insights.obscurity.mean_popularity ?? "—"}
-                </span>
-                /100
-              </p>
-            </Card>
+            <ReadingCard
+              title="Distance from the charts"
+              reading={insights.obscurity}
+              hint="Lower popularity means you listen further from the mainstream."
+            />
 
-            <Card>
-              <h2 className="text-sm font-medium text-muted">Taste drift</h2>
-              <p className="mt-3 font-display text-2xl font-bold first-letter:uppercase">
-                {insights.drift.label}
-              </p>
-              {insights.drift.emerging.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {insights.drift.emerging.map((g) => (
-                    <Badge key={g} tone="ember">
-                      ↑ {g}
-                    </Badge>
-                  ))}
-                </div>
+            <div className="space-y-4">
+              <ReadingCard
+                title="Taste drift"
+                reading={insights.drift}
+                hint="How far your recent listening has moved from your long-term baseline."
+              />
+              {(insights.drift.emerging.length > 0 ||
+                insights.drift.fading.length > 0) && (
+                <Card>
+                  <h3 className="annotation">what moved</h3>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {insights.drift.emerging.map((g) => (
+                      <Badge key={`up-${g}`} tone="accent">
+                        ↑ {g}
+                      </Badge>
+                    ))}
+                    {insights.drift.fading.map((g) => (
+                      <Badge key={`down-${g}`}>↓ {g}</Badge>
+                    ))}
+                  </div>
+                </Card>
               )}
-              {insights.drift.fading.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {insights.drift.fading.map((g) => (
-                    <Badge key={g}>↓ {g}</Badge>
-                  ))}
-                </div>
-              )}
-            </Card>
+            </div>
 
             <Card>
               <h2 className="text-sm font-medium text-muted">
@@ -340,7 +284,7 @@ export default async function DashboardPage() {
                         className="aspect-square w-full rounded-card object-cover"
                       />
                     ) : (
-                      <div className="aspect-square w-full rounded-card bg-surface-2" />
+                      <div className="aspect-square w-full rounded-card bg-sunken" />
                     )}
                     <p className="mt-2 truncate text-sm text-ink">
                       {artist.name}

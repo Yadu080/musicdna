@@ -43,18 +43,37 @@ export interface GenreAffinity {
   weight: number;
 }
 
-export interface ObscurityRead {
-  score: number;
+/** Every reading the engine produces carries how much to trust it.
+ *
+ * `value` is null when the engine could not compute it at all, which is
+ * distinct from a computed value it has low confidence in — the UI must
+ * not render those two states the same way. `needs` says what would
+ * improve the reading, so a thin result reads as "feed me more" rather
+ * than as a broken product. The legacy `score` and `label` keys are
+ * still emitted by the backend for older consumers. */
+export interface ConfidenceRead {
+  value: number | null;
+  /** 0–1 sufficiency, from the sample size relative to what the metric
+   *  needs. Not a statistical confidence level. */
+  confidence: number;
+  level: "none" | "low" | "moderate" | "high";
+  /** Observations the reading is based on. */
+  n: number;
+  /** What it was computed from: "spotify popularity", "listener counts",
+   *  or "unavailable" when no source exists. */
+  basis: string;
   label: string;
-  mean_popularity: number | null;
-  /** What the score was computed from: "spotify popularity", "listener
-   * counts", "view counts", or "unavailable" when no source exists. */
-  basis?: string;
+  /** Seeded percentile bootstrap, absent below three observations. */
+  interval?: [number, number];
+  needs?: string;
+  score: number;
 }
 
-export interface DriftRead {
-  score: number;
-  label: string;
+export interface ObscurityRead extends ConfidenceRead {
+  mean_popularity: number | null;
+}
+
+export interface DriftRead extends ConfidenceRead {
   emerging: string[];
   fading: string[];
 }

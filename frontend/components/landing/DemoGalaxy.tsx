@@ -25,7 +25,7 @@ export default function DemoGalaxy() {
 
   return (
     <section id="galaxy" className="relative px-4 pb-32 md:px-8">
-      <div className="relative mx-auto h-[80vh] max-w-7xl overflow-hidden rounded-glass border border-line">
+      <div className="observatory relative mx-auto h-[80vh] max-w-7xl overflow-hidden rounded-glass border border-line shadow-lift-3">
         {data ? (
           <GalaxyScene data={data} mode="demo" className="absolute inset-0" />
         ) : failed ? (

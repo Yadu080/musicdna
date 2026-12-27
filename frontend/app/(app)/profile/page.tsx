@@ -110,10 +110,10 @@ export default function ProfilePage() {
       </p>
 
       <Link href="/import" className="mt-8 block">
-        <Card className="transition-colors duration-150 hover:border-faint">
+        <Card className="transition-colors duration-150 hover:border-edge">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="text-success">
+              <span className="text-signal">
                 <SpotifyMark className="h-6 w-6" />
               </span>
               <div>
@@ -150,8 +150,8 @@ export default function ProfilePage() {
                 className={cn(
                   "rounded-full border px-3.5 py-1.5 text-sm transition-colors duration-150",
                   active
-                    ? "border-transparent bg-ember text-white"
-                    : "border-line bg-transparent text-muted hover:border-faint hover:text-ink",
+                    ? "border-transparent bg-jade text-white"
+                    : "border-line bg-transparent text-muted hover:border-edge hover:text-ink",
                 )}
               >
                 {g}
@@ -185,14 +185,14 @@ export default function ProfilePage() {
             {artists.map((a) => (
               <span
                 key={a}
-                className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 py-1 pl-3 pr-1.5 text-sm text-ink"
+                className="inline-flex items-center gap-1.5 rounded-full bg-sunken py-1 pl-3 pr-1.5 text-sm text-ink"
               >
                 {a}
                 <button
                   type="button"
                   onClick={() => setArtists(artists.filter((x) => x !== a))}
                   aria-label={`Remove ${a}`}
-                  className="rounded-full px-1.5 text-muted transition-colors hover:bg-surface hover:text-ink"
+                  className="rounded-full px-1.5 text-muted transition-colors hover:bg-panel hover:text-ink"
                 >
                   ×
                 </button>
@@ -278,7 +278,7 @@ export default function ProfilePage() {
       </Card>
 
       <div className="mt-6 flex items-center gap-4">
-        <Button size="lg" onClick={save} loading={saving} className="ember-glow">
+        <Button size="lg" onClick={save} loading={saving} className="">
           Compute my DNA
         </Button>
         <ErrorText>{error}</ErrorText>
@@ -293,8 +293,8 @@ export default function ProfilePage() {
             transition={{ duration: 0.7, ease }}
             className="mt-8"
           >
-            <Card className="border-starlight/30">
-              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-starlight">
+            <Card className="border-jade/30">
+              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-jade">
                 sequencing complete
               </p>
               <h2 className="mt-3 font-display text-3xl font-bold">
@@ -302,7 +302,7 @@ export default function ProfilePage() {
               </h2>
               <p className="mt-2 italic text-muted">"{result.tagline}"</p>
               <div className="mt-6 max-w-md">
-                <TraitMeters traits={result.traits} accent="starlight" />
+                <TraitMeters traits={result.traits} accent="signal" />
               </div>
               <div className="mt-6 flex gap-3">
                 <Link href="/galaxy">

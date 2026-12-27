@@ -57,19 +57,62 @@ async function main() {
   });
   const page = await browser.newPage();
 
-  console.log("landing…");
-  await page.goto(BASE, { waitUntil: "networkidle2" });
-  await shot(page, "01-landing", { wait: 4000 });
+  console.log("landing sequence…");
 
-  // The live demo galaxy sits at the bottom of the landing page.
+  // The landing honours `prefers-reduced-motion` and serves a stacked
+  // static page when it is set. Headless Chrome may or may not report
+  // it depending on the host's accessibility settings, so opt in
+  // explicitly — otherwise the capture silently documents the fallback
+  // instead of the product.
+  await page.goto(BASE, { waitUntil: "networkidle2" });
+  await page.evaluate(() => localStorage.setItem("musicdna:motion", "on"));
+  await page.reload({ waitUntil: "networkidle2" });
+  await shot(page, "01-landing", { wait: 6000 });
+
+  /** Scroll until the pinned sequence is showing a named stage, then
+   *  capture it.
+   *
+   *  Driving this by a hand-picked scroll fraction looked fine and was
+   *  silently wrong: the mapping from document fraction to
+   *  ScrollTrigger progress depends on the sequence height, the
+   *  viewport and `dvh` resolution, so the captures landed one stage
+   *  off and the files were mislabelled. Seeking to the thing you
+   *  actually want cannot drift. */
+  const stage = async (kicker, name, wait = 3200) => {
+    const range = await page.evaluate(
+      () => document.body.scrollHeight - window.innerHeight,
+    );
+    let found = false;
+    for (let i = 0; i <= 120 && !found; i++) {
+      const f = i / 120;
+      await page.evaluate((top) => {
+        window.scrollTo({ top, behavior: "instant" });
+      }, range * f);
+      await settle(60);
+      found = await page.evaluate((k) => {
+        const el = document.querySelector("[data-stage-kicker]");
+        return !!el && el.textContent.trim().toLowerCase().startsWith(k);
+      }, kicker.toLowerCase());
+    }
+    if (!found) throw new Error(`Never reached stage "${kicker}"`);
+    await shot(page, name, { wait });
+  };
+
+  await stage("002", "02-assembly");
+  await stage("004", "03-exploded-view");
+  await stage("005", "04-annotation");
+  await stage("006", "05-driver");
+  await stage("007", "06-signature");
+
+  console.log("configurator…");
   await page.evaluate(() => {
-    document.querySelector("#galaxy")?.scrollIntoView({ behavior: "instant" });
+    document.querySelector("#configure")?.scrollIntoView({ behavior: "instant" });
   });
-  await shot(page, "02-demo-galaxy", { wait: 4000 });
+  await shot(page, "07-configurator", { wait: 2000 });
 
   console.log("account…");
   await page.goto(`${BASE}/signup`, { waitUntil: "networkidle2" });
-  await shot(page, "03-signup", { wait: 1500 });
+  await shot(page, "08-signup", { wait: 1500 });
 
   // Authenticate through NextAuth's own endpoint rather than by driving
   // the form. Clicking through a client-side sign-in is flaky headless
@@ -157,7 +200,7 @@ async function main() {
       ta.dispatchEvent(new Event("input", { bubbles: true }));
     }
   });
-  await shot(page, "04-taste-survey", { wait: 1200 });
+  await shot(page, "09-taste-survey", { wait: 1200 });
 
   await page.evaluate(() => {
     [...document.querySelectorAll("button")]
@@ -167,18 +210,40 @@ async function main() {
 
   console.log("import…");
   await page.goto(`${BASE}/import`, { waitUntil: "networkidle2" });
-  await shot(page, "05-import", { wait: 2000 });
+  await shot(page, "10-import", { wait: 2000 });
 
   await page.evaluate(() => {
     [...document.querySelectorAll("button")]
       .find((b) => b.textContent.includes("sample library"))?.click();
   });
   await settle(6000);
-  await shot(page, "06-dna-report", { wait: 1500, full: true });
+  await shot(page, "11-dna-report", { wait: 1500, full: true });
 
   console.log("dashboard…");
   await page.goto(`${BASE}/dashboard`, { waitUntil: "networkidle2" });
-  await shot(page, "07-dashboard", { wait: 2500, full: true });
+  await shot(page, "12-dashboard", { wait: 2500, full: true });
+
+  console.log("recommender dial…");
+  await page.evaluate(() => {
+    document
+      .querySelector("#calibration")
+      ?.closest("section, div.grid, div")
+      ?.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  await settle(1200);
+  // Push discovery up so the slot attribution visibly differs from the
+  // default — a screenshot of the dial at its defaults does not show
+  // that the control does anything.
+  await page.evaluate(() => {
+    const el = document.querySelector("#discovery");
+    if (!el) return;
+    const set = Object.getOwnPropertyDescriptor(
+      window.HTMLInputElement.prototype, "value",
+    ).set;
+    set.call(el, "0.6");
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await shot(page, "13-recommender", { wait: 3500 });
 
   console.log("lab…");
   await page.goto(`${BASE}/analyze`, { waitUntil: "networkidle2" });
@@ -198,11 +263,11 @@ async function main() {
     [...document.querySelectorAll("button")]
       .find((b) => b.textContent.includes("Read the weather"))?.click();
   });
-  await shot(page, "08-lab", { wait: 3000 });
+  await shot(page, "14-lab", { wait: 3000 });
 
   console.log("galaxy…");
   await page.goto(`${BASE}/galaxy`, { waitUntil: "networkidle2" });
-  await shot(page, "09-galaxy", { wait: 7000 });
+  await shot(page, "15-galaxy", { wait: 7000 });
 
   await browser.close();
   console.log(`\nDone — ${OUT}`);

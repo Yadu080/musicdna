@@ -87,8 +87,8 @@ export default function AnalyzePage() {
               className={cn(
                 "rounded-control border px-4 py-2 text-left transition-colors duration-150",
                 active
-                  ? "border-transparent bg-surface text-ink"
-                  : "border-line text-muted hover:border-faint hover:text-ink",
+                  ? "border-transparent bg-panel text-ink"
+                  : "border-line text-muted hover:border-edge hover:text-ink",
               )}
             >
               <span className="block text-sm font-medium">{t.label}</span>
@@ -112,7 +112,7 @@ export default function AnalyzePage() {
             Nothing analysed yet. Every run you do above is kept here.
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-[var(--border)]">
+          <ul className="mt-4 divide-y divide-[var(--line)]">
             {history.slice(0, 12).map((entry) => (
               <li
                 key={entry.id}

@@ -8,9 +8,15 @@ import { TIER_CONFIG, useGraphicsTier } from "@/hooks/useGraphicsTier";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { GraphicsTier } from "@/lib/types";
 
-const EMBER = new THREE.Color("#e0523f");
-const STARLIGHT = new THREE.Color("#efc98b");
-const DEEP = new THREE.Color("#7a2e22");
+// Nebula gradient, sampled from the Jade Laboratory ramp so the WebGL
+// scene and the DOM agree. Three stops: a dim teal core, jade through the
+// body, pale mint at the bright tips. Values are the sRGB renderings of
+// oklch(0.36 0.07 178) / (0.69 0.12 172) / (0.92 0.06 168) — the first is
+// gamut-clipped by a hair, which is fine for a particle at 40% alpha but
+// would not be for a UI surface.
+const CORE = new THREE.Color("#07463b");
+const JADE = new THREE.Color("#32b393");
+const TIP = new THREE.Color("#bff2dd");
 
 const COUNTS: Record<GraphicsTier, number> = {
   low: 2500,
@@ -44,9 +50,9 @@ const vertexShader = /* glsl */ `
 `;
 
 const fragmentShader = /* glsl */ `
-  uniform vec3 uEmber;
-  uniform vec3 uStarlight;
-  uniform vec3 uDeep;
+  uniform vec3 uCore;
+  uniform vec3 uJade;
+  uniform vec3 uTip;
   varying float vMix;
   varying float vTwinkle;
 
@@ -55,8 +61,8 @@ const fragmentShader = /* glsl */ `
     float d = length(uv);
     float alpha = smoothstep(0.5, 0.0, d);
     alpha *= alpha * vTwinkle;
-    vec3 color = mix(uDeep, uEmber, smoothstep(0.0, 0.55, vMix));
-    color = mix(color, uStarlight, smoothstep(0.55, 1.0, vMix));
+    vec3 color = mix(uCore, uJade, smoothstep(0.0, 0.55, vMix));
+    color = mix(color, uTip, smoothstep(0.55, 1.0, vMix));
     gl_FragColor = vec4(color, alpha * 0.85);
   }
 `;
@@ -125,9 +131,9 @@ function NebulaPoints({ tier, frozen }: { tier: GraphicsTier; frozen: boolean })
           uniforms={{
             uTime: { value: 0 },
             uPixelRatio: { value: 1 },
-            uEmber: { value: EMBER },
-            uStarlight: { value: STARLIGHT },
-            uDeep: { value: DEEP },
+            uCore: { value: CORE },
+            uJade: { value: JADE },
+            uTip: { value: TIP },
           }}
         />
       </points>
@@ -170,7 +176,7 @@ export default function HeroNebula() {
       aria-hidden
       className="absolute inset-0"
       role="img"
-      aria-label="A slowly rotating spiral nebula of ember-colored particles"
+      aria-label="A slowly rotating spiral nebula of jade and mint particles"
     >
       <Canvas
         dpr={TIER_CONFIG[tier].dpr}
@@ -182,7 +188,7 @@ export default function HeroNebula() {
         <PixelRatioSync />
       </Canvas>
       {/* bottom fade into the page */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-void" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-field" />
     </div>
   );
 }

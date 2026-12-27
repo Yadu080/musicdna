@@ -4,6 +4,8 @@ import { Html, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+
+import { oklchToSrgb, parseOklch } from "@/lib/color";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
 import { TIER_CONFIG, useGraphicsTier } from "@/hooks/useGraphicsTier";
@@ -152,7 +154,7 @@ function ArtistStars({
     artists.forEach((a, i) => {
       positions.set(a.position, i * 3);
       sizes[i] = (0.55 + a.popularity * 0.9) * (highlight.has(a.id) ? 1.5 : 1);
-      c.set(oklchToApprox(a.color, highlight.has(a.id)));
+      c.copy(genreColor(a.color, highlight.has(a.id)));
       colors.set([c.r, c.g, c.b], i * 3);
       phases[i] = (i * 197) % 7;
     });
@@ -244,7 +246,9 @@ function ConstellationLines({ data }: { data: GalaxyData }) {
   return (
     <lineSegments geometry={geometry}>
       <lineBasicMaterial
-        color="#8a7466"
+        // Deep teal: present enough to read as structure, quiet
+        // enough that the stars stay the brightest thing on screen.
+        color="#2b5f55"
         transparent
         opacity={0.1}
         depthWrite={false}
@@ -388,22 +392,28 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-/** Parse "oklch(L C H)" and approximate to an sRGB hex via hue mapping.
- * Three.js has no oklch parser; a warm-biased HSL approximation keeps the
- * genre hue identity, which is what matters visually here. */
-function oklchToApprox(oklch: string, boost = false): THREE.Color {
-  const m = oklch.match(/oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)/);
-  const color = new THREE.Color();
-  if (!m) return color.set("#e6cba0");
-  const l = parseFloat(m[1]!);
-  const c = parseFloat(m[2]!);
-  const h = parseFloat(m[3]!);
-  color.setHSL(h / 360, Math.min(1, c * 3.2 + (boost ? 0.25 : 0)), Math.min(0.92, l * 0.82 + (boost ? 0.08 : 0)));
-  return color;
+/** A genre colour, converted properly rather than approximated.
+ *
+ * `boost` is applied in OKLCH before conversion, so a highlighted star
+ * gets perceptually-even extra lightness and chroma instead of the
+ * uneven jump an HSL nudge produces. Colours are set with
+ * `setRGB(..., SRGBColorSpace)` so three.js does its own linearisation
+ * once — passing already-linear values here would double-correct and
+ * wash every star out. */
+function genreColor(oklch: string, boost = false): THREE.Color {
+  const parsed = parseOklch(oklch);
+  const { L, C, h } = parsed ?? { L: 0.76, C: 0.11, h: 172 };
+  const { r, g, b } = oklchToSrgb(
+    Math.min(0.97, L + (boost ? 0.1 : 0)),
+    Math.min(0.37, C + (boost ? 0.04 : 0)),
+    h,
+  );
+  return new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace);
 }
 
 function hueToColor(hue: number): THREE.Color {
-  return new THREE.Color().setHSL(hue / 360, 0.55, 0.55);
+  const { r, g, b } = oklchToSrgb(0.72, 0.1, hue);
+  return new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace);
 }
 
 /* ---------- public component ---------- */
@@ -474,7 +484,7 @@ export default function GalaxyScene({
         />
       </Canvas>
       {hovered && !isDemo && (
-        <div className="pointer-events-none absolute left-1/2 top-6 z-10 -translate-x-1/2 rounded-full border border-line bg-surface/90 px-4 py-1.5 text-sm text-ink backdrop-blur">
+        <div className="pointer-events-none absolute left-1/2 top-6 z-10 -translate-x-1/2 rounded-full border border-line bg-panel/90 px-4 py-1.5 text-sm text-ink backdrop-blur">
           {hovered.name}
           <span className="ml-2 font-mono text-xs text-muted">
             {hovered.genres[0]}

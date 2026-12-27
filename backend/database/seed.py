@@ -3,13 +3,13 @@ arms, with constellation edges and taste-space embeddings. Deterministic —
 re-running produces identical coordinates."""
 
 import hashlib
-import math
 
 import numpy as np
 from sqlalchemy.orm import Session
 
 from database.models import Artist, ArtistRelation, Genre
-from ml.taste import GENRE_HUES, GENRES, features_from_genres, taste_vector
+from ml.layout import artist_color, artist_position, genre_centroid
+from ml.taste import GENRES, features_from_genres, taste_vector
 from ml.vector_store.store import get_store, VectorStore
 
 # name, genres, popularity 0..1
@@ -74,40 +74,6 @@ ARTISTS: list[tuple[str, list[str], float]] = [
     ("Peggy Gou", ["house"], .72), ("Fred again..", ["house", "electronic"], .88),
     ("Honey Dijon", ["house"], .58), ("Mall Grab", ["house"], .54),
 ]
-
-
-def _rng_for(name: str) -> np.random.Generator:
-    seed = int(hashlib.sha256(name.encode()).hexdigest()[:8], 16)
-    return np.random.default_rng(seed)
-
-
-def genre_centroid(index: int, total: int) -> list[float]:
-    """Spiral-arm placement: two arms, genres wind outward."""
-    t = index / total
-    arm = index % 2
-    angle = t * math.pi * 3.0 + arm * math.pi
-    radius = 10 + t * 17
-    x = math.cos(angle) * radius
-    z = math.sin(angle) * radius
-    y = math.sin(index * 2.1) * 2.5
-    return [round(x, 2), round(y, 2), round(z, 2)]
-
-
-def artist_position(name: str, genres: list[str], centroids: dict[str, list[float]]) -> list[float]:
-    known = [g for g in genres if g in centroids]
-    if not known:
-        known = list(centroids)[:1]
-    base = np.mean([centroids[g] for g in known], axis=0)
-    rng = _rng_for(name)
-    jitter = rng.normal(0, [2.6, 1.1, 2.6])
-    return [round(float(v), 2) for v in base + jitter]
-
-
-def artist_color(genres: list[str], popularity: float) -> str:
-    hue = GENRE_HUES.get(genres[0], 80)
-    light = 0.72 + popularity * 0.16
-    chroma = 0.11 + popularity * 0.06
-    return f"oklch({light:.2f} {chroma:.2f} {hue:.0f})"
 
 
 def seed(db: Session) -> None:

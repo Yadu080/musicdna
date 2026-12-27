@@ -115,7 +115,7 @@ export default function SettingsPage() {
                 type="checkbox"
                 name="is_public"
                 defaultChecked={user.is_public}
-                className="h-4 w-4 accent-[var(--ember)]"
+                className="h-4 w-4 accent-[var(--jade)]"
               />
               Public profile — other listeners can find and compare with you
             </label>
@@ -123,7 +123,7 @@ export default function SettingsPage() {
               <Button type="submit" loading={saving}>
                 Save changes
               </Button>
-              {saved && <span className="text-sm text-success">Saved.</span>}
+              {saved && <span className="text-sm text-signal">Saved.</span>}
               <ErrorText>{error}</ErrorText>
             </div>
           </form>
@@ -138,7 +138,7 @@ export default function SettingsPage() {
         <h2 className="text-sm font-medium text-muted">Graphics</h2>
         <p className="mt-1 text-xs text-muted">
           The galaxy scales itself to your hardware. Current tier:{" "}
-          <span className="font-mono text-starlight">
+          <span className="font-mono text-jade">
             {tier}
             {isAuto ? " (auto)" : ""}
           </span>
@@ -155,8 +155,8 @@ export default function SettingsPage() {
                 className={cn(
                   "rounded-full border px-4 py-1.5 text-sm capitalize transition-colors duration-150",
                   active
-                    ? "border-transparent bg-ember text-white"
-                    : "border-line text-muted hover:border-faint hover:text-ink",
+                    ? "border-transparent bg-jade text-white"
+                    : "border-line text-muted hover:border-edge hover:text-ink",
                 )}
               >
                 {option}
@@ -168,14 +168,14 @@ export default function SettingsPage() {
 
       <Card className="mt-4">
         <h2 className="text-sm font-medium text-muted">Devices & sessions</h2>
-        <ul className="mt-4 divide-y divide-[var(--border)]">
+        <ul className="mt-4 divide-y divide-[var(--line)]">
           {sessions.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-4 py-3">
               <div className="min-w-0">
                 <p className="truncate text-sm text-ink">
                   {describeUserAgent(s.user_agent)}
                   {s.current && (
-                    <span className="ml-2 font-mono text-[10px] uppercase tracking-wider text-success">
+                    <span className="ml-2 font-mono text-[10px] uppercase tracking-wider text-signal">
                       this device
                     </span>
                   )}

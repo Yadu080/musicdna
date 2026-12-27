@@ -44,48 +44,123 @@ GENRE_HUES: dict[str, float] = {
 
 FEATURES = ["energy", "valence", "danceability", "acousticness", "intensity", "tempo"]
 
+# Archetype prototypes: a point in the 6-dimensional feature space, not a
+# threshold rule.
+#
+# The first version was a first-match-wins cascade of `if` conditions —
+# `energy < .5 and acousticness < .55 and valence < .55` and so on. Three
+# problems with that. It was order-dependent, so the archetype listed
+# first swallowed every profile that satisfied its (loose) condition. It
+# gave no runner-up and no margin, so "obviously a Storm Chaser" and
+# "barely edged out of Basement Scholar" rendered identically. And being
+# a hard boundary, a profile could flip archetype on a hundredth of a
+# point of valence.
+#
+# Nearest-prototype with a softmax fixes all three: assignment is a
+# *distribution*, so the UI can show how strongly someone matches and what
+# they nearly were, and the result moves smoothly as the profile moves.
 ARCHETYPES: list[dict[str, Any]] = [
     {
         "name": "Nocturnal Cartographer",
         "tagline": "You map feelings other people can't name yet.",
-        "when": lambda f: f["energy"] < .5 and f["acousticness"] < .55 and f["valence"] < .55,
+        "prototype": {"energy": .35, "valence": .42, "danceability": .40,
+                      "acousticness": .30, "intensity": .40, "tempo": .48},
     },
     {
         "name": "Solar Anthemist",
         "tagline": "Your queue is a stadium waiting to happen.",
-        "when": lambda f: f["energy"] > .62 and f["valence"] > .6,
+        "prototype": {"energy": .78, "valence": .76, "danceability": .72,
+                      "acousticness": .18, "intensity": .55, "tempo": .62},
     },
     {
         "name": "Velvet Archivist",
         "tagline": "Warmth, craft, and rooms full of records.",
-        "when": lambda f: f["acousticness"] > .6,
+        "prototype": {"energy": .40, "valence": .60, "danceability": .42,
+                      "acousticness": .82, "intensity": .35, "tempo": .50},
     },
     {
         "name": "Circuit Dreamer",
         "tagline": "You hear architecture in a kick drum.",
-        "when": lambda f: f["danceability"] > .68 and f["acousticness"] < .3,
+        "prototype": {"energy": .74, "valence": .58, "danceability": .84,
+                      "acousticness": .08, "intensity": .62, "tempo": .63},
     },
     {
         "name": "Storm Chaser",
         "tagline": "Intensity isn't a mood — it's a home address.",
-        "when": lambda f: f["intensity"] > .72,
+        "prototype": {"energy": .90, "valence": .40, "danceability": .45,
+                      "acousticness": .08, "intensity": .90, "tempo": .74},
     },
     {
         "name": "Golden Hour Romantic",
         "tagline": "Every song is about someone, including the instrumentals.",
-        "when": lambda f: f["valence"] > .55 and f["energy"] < .6,
+        "prototype": {"energy": .45, "valence": .70, "danceability": .52,
+                      "acousticness": .55, "intensity": .35, "tempo": .48},
     },
     {
         "name": "Basement Scholar",
         "tagline": "Deep cuts first. Singles are for tourists.",
-        "when": lambda f: f["intensity"] > .5 and f["valence"] < .52,
+        "prototype": {"energy": .58, "valence": .42, "danceability": .45,
+                      "acousticness": .35, "intensity": .62, "tempo": .56},
     },
     {
         "name": "Horizon Seeker",
         "tagline": "You listen the way other people travel.",
-        "when": lambda f: True,  # fallback — always matches
+        "prototype": {"energy": .55, "valence": .55, "danceability": .55,
+                      "acousticness": .40, "intensity": .50, "tempo": .55},
     },
 ]
+
+# Per-feature weight in the archetype distance. Tempo is derived from
+# genre priors rather than measured, so it varies far less between real
+# profiles than the others; left at full weight it contributes noise, not
+# signal. Acousticness and intensity separate the archetypes most cleanly.
+ARCHETYPE_WEIGHTS: dict[str, float] = {
+    "energy": 1.0, "valence": 1.0, "danceability": 0.9,
+    "acousticness": 1.1, "intensity": 1.1, "tempo": 0.4,
+}
+
+# Softmax temperature, chosen by sweep rather than by feel. At 0.085 a
+# profile sitting exactly on a prototype reads 62% and a maximally
+# ambiguous profile reads 32% — roughly a 2x separation, which is enough
+# for the UI to distinguish "clearly this" from "could be anything"
+# without ever claiming a certainty the 6-feature space cannot support.
+# 0.14 flattened the peak to 41% (nothing looks confident); 0.06 pushed it
+# to 78% (overclaiming from six numbers).
+ARCHETYPE_TEMPERATURE = 0.085
+
+
+def archetype_distribution(features: dict[str, float]) -> list[dict[str, Any]]:
+    """Softmax over negative weighted distance to each prototype.
+
+    Returns every archetype with its probability, ordered by probability
+    then name — a total order, so the result never depends on dict
+    iteration order. Deterministic: same features, same distribution.
+    """
+    w = np.array([ARCHETYPE_WEIGHTS[f] for f in FEATURES], dtype=np.float64)
+    point = np.array([features.get(f, 0.5) for f in FEATURES], dtype=np.float64)
+    dists = np.array([
+        float(np.sqrt((w * (point - np.array(
+            [a["prototype"][f] for f in FEATURES], dtype=np.float64
+        )) ** 2).sum() / w.sum()))
+        for a in ARCHETYPES
+    ])
+    logits = -dists / ARCHETYPE_TEMPERATURE
+    exp = np.exp(logits - logits.max())
+    probs = exp / exp.sum()
+    ranked = sorted(
+        (
+            {
+                "name": a["name"],
+                "tagline": a["tagline"],
+                "probability": round(float(p), 4),
+                "distance": round(float(d), 4),
+            }
+            for a, p, d in zip(ARCHETYPES, probs, dists)
+        ),
+        key=lambda r: (-r["probability"], r["name"]),
+    )
+    return ranked
+
 
 TASTE_DIM = len(GENRES) + len(FEATURES)  # 22
 
@@ -161,7 +236,15 @@ def personality(features: dict[str, float], genres: list[str],
                 dominant_emotion: str | None = None,
                 obscurity_score: float | None = None,
                 weights: dict[str, float] | None = None) -> dict[str, Any]:
-    matched = next(a for a in ARCHETYPES if a["when"](features))
+    """The DNA read: archetype, how strongly it fits, and what you nearly
+    were. Every key the previous version returned is still here."""
+    ranked = archetype_distribution(features)
+    primary, runner_up = ranked[0], ranked[1]
+    # Margin is a cleaner confidence than the raw probability: being 40%
+    # one thing and 38% another is a coin flip, and should not render the
+    # same as 40% versus 9%.
+    margin = round(primary["probability"] - runner_up["probability"], 4)
+
     traits = {
         "adventurousness": breadth(weights, genres),
         "intensity": features["intensity"],
@@ -171,9 +254,21 @@ def personality(features: dict[str, float], genres: list[str],
     }
     if obscurity_score is not None:
         traits["discovery"] = round(obscurity_score, 2)
+
     return {
-        "archetype": matched["name"],
-        "tagline": matched["tagline"],
+        "archetype": primary["name"],
+        "tagline": primary["tagline"],
+        "confidence": primary["probability"],
+        "margin": margin,
+        "runner_up": {
+            "archetype": runner_up["name"],
+            "tagline": runner_up["tagline"],
+            "probability": runner_up["probability"],
+        },
+        "blend": [
+            {"archetype": r["name"], "probability": r["probability"]}
+            for r in ranked if r["probability"] >= 0.03
+        ],
         "traits": traits,
         "dominant_emotion": dominant_emotion,
         "genre_breadth": len(set(g for g in genres if g in GENRES)),

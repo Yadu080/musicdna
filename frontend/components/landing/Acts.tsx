@@ -51,16 +51,16 @@ function Meter({ value, label }: { value: number; label: string }) {
       <span className="w-36 shrink-0 text-sm capitalize text-muted">
         {label}
       </span>
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken">
         <motion.div
           initial={{ width: 0 }}
           whileInView={{ width: `${value * 100}%` }}
           viewport={{ once: true }}
           transition={{ duration: 1.1, ease, delay: 0.2 }}
-          className="h-full rounded-full bg-ember"
+          className="h-full rounded-full bg-jade"
         />
       </div>
-      <span className="w-12 shrink-0 text-right font-mono text-xs text-starlight">
+      <span className="w-12 shrink-0 text-right font-mono text-xs text-jade">
         {value.toFixed(2)}
       </span>
     </div>
@@ -86,7 +86,7 @@ export default function Acts() {
           </p>
         </Reveal>
         <Reveal delay={0.15}>
-          <figure className="rounded-card border border-line bg-surface p-6">
+          <figure className="rounded-card border border-line bg-panel p-6">
             <blockquote className="border-b border-line pb-5 text-sm italic leading-relaxed text-muted">
               "{SAMPLE_LYRIC}"
             </blockquote>
@@ -105,11 +105,11 @@ export default function Acts() {
       </section>
 
       {/* Act II — the DNA report */}
-      <section className="border-y border-line bg-surface/40">
+      <section className="border-y border-line bg-panel/40">
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 py-32 md:grid-cols-[1fr_1.1fr] md:py-44">
           <Reveal className="order-2 md:order-1">
-            <div className="rounded-card border border-line bg-void p-8">
-              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-starlight">
+            <div className="rounded-card border border-line bg-field p-8">
+              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-jade">
                 musical archetype
               </p>
               <h3 className="mt-3 font-display text-3xl font-bold text-ink">

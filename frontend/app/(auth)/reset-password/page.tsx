@@ -49,7 +49,7 @@ function ResetForm() {
       <AuthShell title="Missing reset token">
         <p className="text-sm text-muted">
           This page needs the link from your reset email.{" "}
-          <Link href="/forgot-password" className="text-starlight hover:underline">
+          <Link href="/forgot-password" className="text-jade hover:underline">
             Request a new one
           </Link>
           .

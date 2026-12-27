@@ -71,7 +71,7 @@ report, calm inside the app.
    with it for spectacle.
 2. Show the intelligence — real analysis, real numbers, real vectors on
    screen; never decorate with fake data.
-3. Ember against the void — one warm signal color carries all meaning on
+3. One signal in the dark — a single jade accent carries all meaning on
    a true-black ground; light is information.
 4. Cinematic outside, instrument inside — the landing may perform; the
    app must disappear into the task.
@@ -80,7 +80,7 @@ report, calm inside the app.
 
 ## Accessibility & Inclusion
 
-WCAG 2.1 AA. Body text ≥ 4.5:1 on the void background. Full keyboard
+WCAG 2.1 AA, verified numerically rather than estimated. Body text ≥ 4.5:1 on the obsidian ground; control borders ≥ 3:1. Full keyboard
 paths through auth and app. Every WebGL scene honors
 `prefers-reduced-motion` (static render, no autorotation) and has a DOM
 equivalent for its information (the galaxy's data is reachable as a

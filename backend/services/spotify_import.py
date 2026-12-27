@@ -24,6 +24,7 @@ from ml.cv.palette import analyze_image
 from ml.nlp.emotion import analyze_text
 from ml.nlp.playlist import analyze_playlist_titles
 from ml.spotify_map import coverage, genre_affinities, merge, normalize
+from ml.confidence import drift_reading, obscurity_reading
 from ml.taste import (
     features_from_weights,
     obscurity,
@@ -282,10 +283,31 @@ def build_summary(
         if listeners:
             popularities = [_listeners_to_popularity(n) for n in listeners]
             basis = "listener counts"
-    obscurity_read = obscurity(popularities)
-    obscurity_read["basis"] = basis if popularities else "unavailable"
+    # Both of these go through the confidence layer, which returns the
+    # value *and* how much to trust it *and* what would improve it. The
+    # legacy `score` / `label` keys are kept alongside so existing
+    # consumers keep working; the UI reads the richer form.
+    reading = obscurity_reading(
+        popularities, basis if popularities else "unavailable"
+    ).as_dict()
+    obscurity_read = {
+        **reading,
+        "score": reading["value"] if reading["value"] is not None else 0.5,
+        "basis": basis if popularities else "unavailable",
+    }
 
-    drift = taste_drift(per_range["long_term"], per_range["short_term"])
+    drift_legacy = taste_drift(per_range["long_term"], per_range["short_term"])
+    drift_read = drift_reading(
+        per_range["long_term"],
+        per_range["short_term"],
+        n_recent=len(all_ranges.get("short_term") or []),
+    ).as_dict()
+    drift = {
+        **drift_read,
+        "score": drift_read["value"] if drift_read["value"] is not None else 0.0,
+        "emerging": drift_legacy["emerging"],
+        "fading": drift_legacy["fading"],
+    }
 
     playlist_titles = [
         p.get("name", "") for p in data["playlists"] if p.get("name")
@@ -383,6 +405,20 @@ def build_summary(
         "favorite_artists": [a["name"] for a in display_artists[:10]],
         "timeline": [
             {"era": e["era"], "genres": e["genres"], "note": e["note"]} for e in eras
+        ],
+        # Every distinct artist this import touched, flattened for catalogue
+        # ingestion. Consumed server-side by `services.catalogue.ingest_artists`
+        # and popped before the response is serialised — it can run to several
+        # hundred entries and the client has no use for it.
+        "catalogue_entries": [
+            {
+                "name": a.get("name", ""),
+                "genres": list(a.get("genres") or ()),
+                "popularity": a.get("popularity"),
+                "listeners": a.get("listeners"),
+            }
+            for a in seen.values()
+            if a.get("name")
         ],
     }
 

@@ -20,7 +20,7 @@ import type { SpotifyStatus } from "@/lib/types";
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <li className="flex gap-3">
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface-2 font-mono text-[10px] text-starlight">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sunken font-mono text-[10px] text-jade">
         {n}
       </span>
       <span className="text-sm leading-relaxed text-muted">{children}</span>
@@ -45,7 +45,7 @@ export function SpotifyConnectCard({
     <Card className="flex h-full flex-col">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className={connected ? "text-success" : "text-muted"}>
+          <span className={connected ? "text-signal" : "text-muted"}>
             <SpotifyMark className="h-6 w-6" />
           </span>
           <div>
@@ -61,7 +61,7 @@ export function SpotifyConnectCard({
           <button
             type="button"
             onClick={onDisconnect}
-            className="rounded-control px-2 py-1 text-xs text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+            className="rounded-control px-2 py-1 text-xs text-muted transition-colors hover:bg-sunken hover:text-ink"
           >
             Disconnect
           </button>
@@ -87,7 +87,7 @@ export function SpotifyConnectCard({
       <div className="mt-auto pt-6">
         {connected ? (
           <>
-            <Button className="ember-glow w-full" onClick={onImport} loading={busy}>
+            <Button className="w-full" onClick={onImport} loading={busy}>
               {status?.last_import_at ? "Re-read my library" : "Build my DNA"}
             </Button>
             {status?.last_import_at && (
@@ -126,9 +126,9 @@ export function UploadCard({
   const ref = useRef<HTMLInputElement>(null);
 
   return (
-    <Card className="flex h-full flex-col border-starlight/25">
+    <Card className="flex h-full flex-col border-jade/25">
       <div className="flex items-center gap-3">
-        <span className="text-starlight">
+        <span className="text-jade">
           <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden>
             <path d="M12 3a1 1 0 0 1 .7.3l4 4a1 1 0 1 1-1.4 1.4L13 6.4V15a1 1 0 1 1-2 0V6.4L8.7 8.7a1 1 0 0 1-1.4-1.4l4-4A1 1 0 0 1 12 3ZM5 15a1 1 0 0 1 1 1v3h12v-3a1 1 0 1 1 2 0v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z" />
           </svg>
@@ -155,7 +155,7 @@ export function UploadCard({
             href="https://www.spotify.com/account/privacy/"
             target="_blank"
             rel="noreferrer noopener"
-            className="text-starlight hover:underline"
+            className="text-jade hover:underline"
           >
             Spotify → Account → Privacy
           </a>
@@ -183,7 +183,7 @@ export function UploadCard({
           }}
         />
         <Button
-          className="ember-glow w-full"
+          className="w-full"
           onClick={() => ref.current?.click()}
           loading={busy}
         >

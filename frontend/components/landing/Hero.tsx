@@ -14,7 +14,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function Hero() {
   return (
-    <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden">
+    <section className="observatory relative flex min-h-dvh flex-col items-center justify-center overflow-hidden">
       <HeroNebula />
 
       <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
@@ -47,7 +47,7 @@ export default function Hero() {
           className="mt-10 flex flex-wrap items-center justify-center gap-3"
         >
           <Link href="/signup">
-            <Button size="lg" className="ember-glow">
+            <Button size="lg" className="">
               Map my universe
             </Button>
           </Link>

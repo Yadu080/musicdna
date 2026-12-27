@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#131313",
+  themeColor: "#040506",
 };
 
 export default function RootLayout({
@@ -33,7 +33,18 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${display.variable} ${mono.variable}`}>
-      <body className="min-h-dvh font-sans">{children}</body>
+      <body className="min-h-dvh font-sans">
+        {/* Atmosphere sits behind everything, fixed, and never takes a
+            click. Rendered once in the root layout rather than per page
+            so it does not flash or re-composite on navigation. All of
+            it is generated CSS — no image request. */}
+        <div className="atmosphere" aria-hidden />
+        <div className="grid-field" aria-hidden />
+        <div className="vignette" aria-hidden />
+        <div className="relative" style={{ zIndex: 1 }}>
+          {children}
+        </div>
+      </body>
     </html>
   );
 }

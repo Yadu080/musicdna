@@ -35,15 +35,15 @@ export default function EmotionBars({
           <span className="w-28 shrink-0 text-sm capitalize text-muted">
             {label}
           </span>
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${(value / peak) * 100}%` }}
               transition={{ duration: 0.8, ease, delay: i * 0.06 }}
-              className="h-full rounded-full bg-ember"
+              className="h-full rounded-full bg-jade"
             />
           </div>
-          <span className="w-12 shrink-0 text-right font-mono text-xs text-starlight">
+          <span className="w-12 shrink-0 text-right font-mono text-xs text-jade">
             {value.toFixed(3)}
           </span>
         </div>

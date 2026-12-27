@@ -16,7 +16,7 @@ export default async function AppLayout({
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-nav border-b border-line bg-void/85 backdrop-blur">
+      <header className="sticky top-0 z-nav border-b border-line bg-field/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-6 px-4 md:px-6">
           <div className="flex items-center gap-8">
             <Link href="/dashboard" className="rounded">
@@ -43,7 +43,7 @@ export default async function AppLayout({
             >
               <button
                 type="submit"
-                className="whitespace-nowrap rounded-control px-2 py-1 text-sm text-muted transition-colors hover:bg-surface hover:text-ink"
+                className="whitespace-nowrap rounded-control px-2 py-1 text-sm text-muted transition-colors hover:bg-panel hover:text-ink"
               >
                 Sign out
               </button>

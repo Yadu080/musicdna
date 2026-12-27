@@ -43,15 +43,15 @@ function AffinityBars({ affinities }: { affinities: ImportSummary["genre_affinit
           <span className="w-28 shrink-0 truncate text-sm capitalize text-muted">
             {a.genre}
           </span>
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${(a.weight / max) * 100}%` }}
               transition={{ duration: 1, ease, delay: 0.6 + i * 0.06 }}
-              className="h-full rounded-full bg-ember"
+              className="h-full rounded-full bg-jade"
             />
           </div>
-          <span className="w-10 shrink-0 text-right font-mono text-xs text-starlight">
+          <span className="w-10 shrink-0 text-right font-mono text-xs text-jade">
             {(a.weight * 100).toFixed(0)}%
           </span>
         </div>
@@ -80,10 +80,10 @@ export default function ImportReveal({ summary }: { summary: ImportSummary }) {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="mb-8 rounded-card border border-starlight/30 bg-starlight/5 p-4"
+          className="mb-8 rounded-card border border-jade/30 bg-jade/5 p-4"
         >
           <p className="text-sm text-ink">
-            <span className="font-medium text-starlight">Sample data.</span>{" "}
+            <span className="font-medium text-jade">Sample data.</span>{" "}
             This ran the real analysis pipeline over a synthetic library, so
             you can see exactly what an import produces. Nothing was saved to
             your profile.
@@ -95,7 +95,7 @@ export default function ImportReveal({ summary }: { summary: ImportSummary }) {
       )}
 
       <Stage index={0}>
-        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-starlight">
+        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-jade">
           {summary.demo ? "sample sequencing" : "sequencing complete"}
         </p>
         <h1 className="mt-3 font-display text-[clamp(2.4rem,6vw,4rem)] font-extrabold leading-[1.02]">
@@ -126,7 +126,7 @@ export default function ImportReveal({ summary }: { summary: ImportSummary }) {
                 <dd
                   className={
                     n > 0
-                      ? "font-mono text-sm text-starlight"
+                      ? "font-mono text-sm text-jade"
                       : "font-mono text-sm text-faint"
                   }
                 >
@@ -138,7 +138,7 @@ export default function ImportReveal({ summary }: { summary: ImportSummary }) {
         )}
 
         {summary.missing_scopes && summary.missing_scopes.length > 0 && (
-          <div className="mt-6 rounded-card border border-ember/40 bg-ember/5 p-4">
+          <div className="mt-6 rounded-card border border-jade/40 bg-jade/5 p-4">
             <p className="text-sm text-ink">
               This connection was made before MusicDNA could read your saved
               library, followed artists and recent plays — so those came back
@@ -156,7 +156,7 @@ export default function ImportReveal({ summary }: { summary: ImportSummary }) {
           <Card className="h-full">
             <h2 className="text-sm font-medium text-muted">Your traits</h2>
             <div className="mt-5">
-              <TraitMeters traits={personality.traits} accent="starlight" />
+              <TraitMeters traits={personality.traits} accent="signal" />
             </div>
           </Card>
         </Stage>
@@ -198,17 +198,17 @@ export default function ImportReveal({ summary }: { summary: ImportSummary }) {
                 <p className="mt-4 font-display text-3xl font-bold first-letter:uppercase">
                   {obscurity.label}
                 </p>
-                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-surface-2">
+                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-sunken">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${obscurity.score * 100}%` }}
                     transition={{ duration: 1.1, ease, delay: 0.8 }}
-                    className="h-full rounded-full bg-starlight"
+                    className="h-full rounded-full bg-jade"
                   />
                 </div>
                 <p className="mt-3 text-sm text-muted">
                   Mean {obscurity.basis ?? "popularity"} of your artists:{" "}
-                  <span className="font-mono text-starlight">
+                  <span className="font-mono text-jade">
                     {obscurity.mean_popularity ?? "—"}
                   </span>{" "}
                   out of 100.
@@ -228,7 +228,7 @@ export default function ImportReveal({ summary }: { summary: ImportSummary }) {
               <p className="mt-4 text-sm text-muted">
                 Rising:{" "}
                 {drift.emerging.map((g) => (
-                  <Badge key={g} tone="ember" className="mr-1.5">
+                  <Badge key={g} tone="solid" className="mr-1.5">
                     {g}
                   </Badge>
                 ))}
@@ -269,7 +269,7 @@ export default function ImportReveal({ summary }: { summary: ImportSummary }) {
                       className="aspect-square w-full rounded-card object-cover"
                     />
                   ) : (
-                    <div className="aspect-square w-full rounded-card bg-surface-2" />
+                    <div className="aspect-square w-full rounded-card bg-sunken" />
                   )}
                   <p className="mt-2 truncate text-sm text-ink">{artist.name}</p>
                   <p className="truncate text-xs text-muted">{artist.genres[0]}</p>
@@ -287,7 +287,7 @@ export default function ImportReveal({ summary }: { summary: ImportSummary }) {
             <ol className="mt-5 space-y-5">
               {eras.map((era) => (
                 <li key={era.range}>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-starlight">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-jade">
                     {era.era}
                   </p>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted">
@@ -312,7 +312,7 @@ export default function ImportReveal({ summary }: { summary: ImportSummary }) {
                 {playlist_read.dominant_emotion && (
                   <p className="mt-2 text-sm text-muted">
                     They read as{" "}
-                    <span className="text-starlight">
+                    <span className="text-jade">
                       {playlist_read.dominant_emotion}
                     </span>
                     .
@@ -361,7 +361,7 @@ export default function ImportReveal({ summary }: { summary: ImportSummary }) {
 
       <Stage index={8} className="mt-8 flex flex-wrap gap-3">
         <Link href="/galaxy">
-          <Button size="lg" className="ember-glow">
+          <Button size="lg" className="">
             See it as a galaxy
           </Button>
         </Link>

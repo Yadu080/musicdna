@@ -9,10 +9,10 @@ type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
   solid:
-    "bg-ember text-white hover:bg-ember-hot active:bg-ember disabled:hover:bg-ember",
-  ghost: "bg-transparent text-ink hover:bg-surface-2 active:bg-surface",
+    "bg-jade text-white hover:bg-jade-deep active:bg-jade disabled:hover:bg-jade",
+  ghost: "bg-transparent text-ink hover:bg-sunken active:bg-panel",
   outline:
-    "bg-transparent text-ink border border-line hover:border-faint hover:bg-surface active:bg-surface-2",
+    "bg-transparent text-ink border border-line hover:border-edge hover:bg-panel active:bg-sunken",
 };
 
 const sizes: Record<Size, string> = {

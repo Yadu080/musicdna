@@ -30,7 +30,7 @@ function Backdrop() {
         className="absolute -top-1/3 left-1/2 h-[80vh] w-[80vw] -translate-x-1/2 rounded-full opacity-25 blur-3xl"
         style={{
           background:
-            "radial-gradient(ellipse at center, oklch(0.62 0.185 29 / 0.5), transparent 65%)",
+            "radial-gradient(ellipse at center, oklch(0.78 0.145 172 / 0.16), transparent 70%)",
         }}
       />
     </div>

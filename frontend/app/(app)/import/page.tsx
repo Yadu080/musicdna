@@ -56,7 +56,7 @@ function Pulse() {
       {[0, 1, 2].map((i) => (
         <motion.span
           key={i}
-          className="absolute inset-0 rounded-full border border-ember"
+          className="absolute inset-0 rounded-full border border-jade"
           initial={{ scale: 0.4, opacity: 0.7 }}
           animate={
             reduced
@@ -75,7 +75,7 @@ function Pulse() {
           }
         />
       ))}
-      <span className="absolute inset-[42%] rounded-full bg-ember ember-glow" />
+      <span className="absolute inset-[42%] rounded-full bg-jade" />
     </div>
   );
 }
@@ -249,12 +249,12 @@ function ImportView() {
                       method: "POST",
                     })
                   }
-                  className="rounded text-starlight underline-offset-2 hover:underline"
+                  className="rounded text-jade underline-offset-2 hover:underline"
                 >
                   See it run on a sample library
                 </button>{" "}
                 or{" "}
-                <Link href="/profile" className="text-starlight hover:underline">
+                <Link href="/profile" className="text-jade hover:underline">
                   tell us your taste by hand
                 </Link>
                 .

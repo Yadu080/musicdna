@@ -27,8 +27,8 @@ export default function AppNavLinks() {
             className={cn(
               "rounded-control px-3 py-1.5 text-sm transition-colors duration-150",
               active
-                ? "bg-surface text-ink"
-                : "text-muted hover:bg-surface hover:text-ink",
+                ? "bg-panel text-ink"
+                : "text-muted hover:bg-panel hover:text-ink",
             )}
           >
             {label}

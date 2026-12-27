@@ -89,7 +89,7 @@ export default function GalaxyPage() {
 
   return (
     <main
-      className="relative overflow-hidden"
+      className="observatory relative overflow-hidden"
       style={{ height: "calc(100dvh - 57px)" }}
     >
       {!data ? (
@@ -113,7 +113,7 @@ export default function GalaxyPage() {
             <div className="mt-8 columns-1 gap-6 sm:columns-2 lg:columns-3">
               {[...byGenre.entries()].map(([genre, artists]) => (
                 <section key={genre} className="mb-8 break-inside-avoid">
-                  <h2 className="font-mono text-xs uppercase tracking-[0.25em] text-starlight">
+                  <h2 className="font-mono text-xs uppercase tracking-[0.25em] text-jade">
                     {genre}
                   </h2>
                   <ul className="mt-3 space-y-1.5">
@@ -131,7 +131,7 @@ export default function GalaxyPage() {
                           {favorites.some(
                             (f) => f.toLowerCase() === a.name.toLowerCase(),
                           ) && (
-                            <span className="ml-2 text-starlight" aria-label="favorite">
+                            <span className="ml-2 text-jade" aria-label="favorite">
                               ★
                             </span>
                           )}
@@ -162,12 +162,12 @@ export default function GalaxyPage() {
             variant="outline"
             size="sm"
             onClick={() => setListView((v) => !v)}
-            className="bg-void/70 backdrop-blur"
+            className="bg-field/70 backdrop-blur"
           >
             {listView ? "3D view" : "List view"}
           </Button>
           {!listView && (
-            <p className="hidden rounded-full border border-line bg-void/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-muted backdrop-blur md:block">
+            <p className="hidden rounded-full border border-line bg-field/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-muted backdrop-blur md:block">
               drag to orbit · scroll to zoom · click a star
             </p>
           )}
@@ -188,7 +188,7 @@ export default function GalaxyPage() {
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-starlight">
+                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-jade">
                   {selected.genres.join(" · ")}
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-bold text-ink">
@@ -199,16 +199,16 @@ export default function GalaxyPage() {
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label="Close details"
-                className="rounded-full px-2.5 py-1 text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+                className="rounded-full px-2.5 py-1 text-muted transition-colors hover:bg-sunken hover:text-ink"
               >
                 ×
               </button>
             </div>
 
             <div className="mt-4 flex items-center gap-3">
-              <div className="h-1 flex-1 overflow-hidden rounded-full bg-surface-2">
+              <div className="h-1 flex-1 overflow-hidden rounded-full bg-sunken">
                 <div
-                  className="h-full rounded-full bg-starlight"
+                  className="h-full rounded-full bg-jade"
                   style={{ width: `${selected.popularity * 100}%` }}
                 />
               </div>
@@ -220,7 +220,7 @@ export default function GalaxyPage() {
             {favorites.some(
               (f) => f.toLowerCase() === selected.name.toLowerCase(),
             ) && (
-              <Badge tone="starlight" className="mt-4 self-start">
+              <Badge tone="accent" className="mt-4 self-start">
                 ★ in your chart
               </Badge>
             )}
@@ -235,10 +235,10 @@ export default function GalaxyPage() {
                     <button
                       type="button"
                       onClick={() => travelTo(n.id)}
-                      className="group flex w-full items-center justify-between rounded-control px-2 py-2 text-left transition-colors hover:bg-surface-2"
+                      className="group flex w-full items-center justify-between rounded-control px-2 py-2 text-left transition-colors hover:bg-sunken"
                     >
                       <span className="text-sm text-ink">{n.name}</span>
-                      <span className="font-mono text-xs text-muted group-hover:text-starlight">
+                      <span className="font-mono text-xs text-muted group-hover:text-jade">
                         {(n.similarity * 100).toFixed(0)}% · travel →
                       </span>
                     </button>

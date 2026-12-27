@@ -43,7 +43,7 @@ export default function FeatureRadar({ features }: { features: AudioFeatures }) 
             key={ring}
             points={AXES.map((_, i) => point(i, ring).join(",")).join(" ")}
             fill="none"
-            stroke="var(--border)"
+            stroke="var(--line)"
             strokeWidth="1"
           />
         ))}
@@ -56,7 +56,7 @@ export default function FeatureRadar({ features }: { features: AudioFeatures }) 
               y1={CY}
               x2={x}
               y2={y}
-              stroke="var(--border)"
+              stroke="var(--line)"
               strokeWidth="1"
             />
           );
@@ -67,13 +67,13 @@ export default function FeatureRadar({ features }: { features: AudioFeatures }) 
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           style={{ transformOrigin: `${CX}px ${CY}px` }}
           points={polygon}
-          fill="oklch(0.62 0.185 29 / 0.22)"
-          stroke="var(--ember-hot)"
+          fill="oklch(0.78 0.145 172 / 0.18)"
+          stroke="var(--jade-deep)"
           strokeWidth="1.5"
         />
         {values.map((v, i) => {
           const [x, y] = point(i, Math.max(0.04, v));
-          return <circle key={i} cx={x} cy={y} r="3" fill="var(--starlight)" />;
+          return <circle key={i} cx={x} cy={y} r="3" fill="var(--signal)" />;
         })}
         {AXES.map((axis, i) => {
           const [x, y] = point(i, 1.22);

@@ -65,3 +65,24 @@ export async function backendFetch<T>(
   const result = await backendCall<T>(path, init);
   return result.ok ? result.data : null;
 }
+
+/** The galaxy scene graph — a public endpoint, so no session needed.
+ *
+ * Fetched server-side for the landing page so the scroll sequence has
+ * its data in the first paint rather than popping in after hydration.
+ * Returns null rather than throwing: the landing page must render even
+ * with the API down, since that is exactly when someone is most likely
+ * to be looking at it. */
+export async function publicGalaxy<T>(): Promise<T | null> {
+  try {
+    const res = await fetch(`${BACKEND}/api/v1/galaxy`, {
+      // Revalidate rather than no-store: the catalogue changes when
+      // someone imports, but not within a single page view, and a cold
+      // landing page should not wait on a database round trip.
+      next: { revalidate: 60 },
+    });
+    return res.ok ? ((await res.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}

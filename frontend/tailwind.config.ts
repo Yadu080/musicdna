@@ -9,16 +9,35 @@ export default {
   theme: {
     extend: {
       colors: {
-        void: "var(--void)",
-        surface: { DEFAULT: "var(--surface)", 2: "var(--surface-2)" },
+        field: "var(--field)",
+        panel: "var(--panel)",
+        sunken: "var(--sunken)",
         ink: "var(--ink)",
         muted: "var(--muted)",
         faint: "var(--faint)",
-        ember: { DEFAULT: "var(--ember)", hot: "var(--ember-hot)" },
-        starlight: "var(--starlight)",
-        line: "var(--border)",
-        success: "var(--success)",
-        info: "var(--info)",
+        line: "var(--line)",
+        edge: "var(--edge)",
+        hairline: "var(--hairline)",
+        jade: {
+          DEFAULT: "var(--jade)",
+          deep: "var(--jade-deep)",
+          wash: "var(--jade-wash)",
+          lift: "var(--jade-lift)",
+        },
+        signal: "var(--signal)",
+        amber: "var(--amber)",
+        rose: "var(--rose)",
+        observ: {
+          DEFAULT: "var(--observ)",
+          panel: "var(--observ-panel)",
+          ink: "var(--observ-ink)",
+          muted: "var(--observ-muted)",
+        },
+      },
+      boxShadow: {
+        "lift-1": "var(--lift-1)",
+        "lift-2": "var(--lift-2)",
+        "lift-3": "var(--lift-3)",
       },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],

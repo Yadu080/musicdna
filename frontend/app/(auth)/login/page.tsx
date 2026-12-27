@@ -63,20 +63,20 @@ function LoginForm() {
       footer={
         <p>
           New here?{" "}
-          <Link href="/signup" className="text-starlight hover:underline">
+          <Link href="/signup" className="text-jade hover:underline">
             Map your universe
           </Link>
         </p>
       }
     >
       {stale && (
-        <p className="mb-5 rounded-card border border-starlight/30 bg-starlight/5 p-3 text-sm text-ink">
+        <p className="mb-5 rounded-card border border-jade/30 bg-jade/5 p-3 text-sm text-ink">
           Your session expired, so we signed you out. Everything in your
           account is intact — sign in again to pick up where you left off.
         </p>
       )}
       {justReset && (
-        <p className="mb-5 rounded-card border border-success/30 bg-success/5 p-3 text-sm text-ink">
+        <p className="mb-5 rounded-card border border-signal/30 bg-signal/5 p-3 text-sm text-ink">
           Password updated. Sign in with your new one.
         </p>
       )}

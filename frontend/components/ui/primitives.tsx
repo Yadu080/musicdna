@@ -21,7 +21,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-card border border-line bg-surface p-6",
+        "rounded-card border border-line bg-panel p-6",
         className,
       )}
       {...props}
@@ -34,15 +34,19 @@ export function Badge({
   tone = "neutral",
   ...props
 }: React.HTMLAttributes<HTMLSpanElement> & {
-  tone?: "neutral" | "ember" | "starlight";
+  /** Role, not colour — so the next palette change touches tokens only. */
+  tone?: "neutral" | "solid" | "accent" | "caution";
 }) {
   return (
     <span
       className={cn(
         "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
-        tone === "neutral" && "bg-surface-2 text-muted",
-        tone === "ember" && "bg-ember text-white",
-        tone === "starlight" && "bg-starlight/15 text-starlight",
+        tone === "neutral" && "bg-sunken text-muted",
+        tone === "solid" && "bg-jade text-white",
+        // jade-wash is a solved tint: ink reads 15.3:1 on it and jade 5.8:1,
+        // where a naive jade/15 over panel lands under the AA threshold.
+        tone === "accent" && "bg-jade-wash text-jade",
+        tone === "caution" && "bg-amber/15 text-ink",
         className,
       )}
       {...props}
@@ -57,7 +61,7 @@ export function Skeleton({
   return (
     <div
       aria-hidden
-      className={cn("animate-pulse rounded-control bg-surface-2", className)}
+      className={cn("animate-pulse rounded-control bg-sunken", className)}
       {...props}
     />
   );
@@ -72,7 +76,7 @@ export function ErrorText({
 }) {
   if (!children) return null;
   return (
-    <p id={id} role="alert" className="text-sm text-ember-hot">
+    <p id={id} role="alert" className="text-sm text-jade-deep">
       {children}
     </p>
   );

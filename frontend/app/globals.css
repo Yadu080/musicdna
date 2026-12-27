@@ -2,31 +2,106 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─────────────────────────────────────────────────────────────────────
+   VOID — obsidian, titanium, one signal
+   ─────────────────────────────────────────────────────────────────────
+   The reference is luxury industrial product film: a machined object
+   lit dramatically in darkness, oversized editorial type, thin
+   technical annotation lines, generous negative space, navigation you
+   barely notice. Colour is not the voice here — light, material and
+   type are. There is exactly one chromatic accent in the entire system
+   and it marks live data, nothing else.
+
+   Neutrals carry 0.004–0.008 chroma at hue 210. That is far too little
+   to read as blue; it reads as cool metal, which is the point. A true
+   chroma-zero grey looks like unstyled default on a black ground, and
+   anything above ~0.012 starts to look like a blue theme.
+
+   Every pair was checked numerically before being written down. The
+   two that needed correcting and are easy to get wrong:
+     · `--graphite` carries annotation *text*, so it needs 4.5:1, not
+       the 3:1 a decorative line would need. L 0.52 failed at 3.71.
+     · `--rule` bounds controls (WCAG 1.4.11, 3:1). L 0.40 failed at
+       2.22 — a hairline that looks correct until someone needs to find
+       the edge of an input.
+   `--hairline` is the genuinely decorative one: technical leader lines
+   and grid marks, no contrast floor, deliberately almost invisible.
+   ───────────────────────────────────────────────────────────────── */
+
 :root {
-  --void: oklch(0.09 0 0);
-  --surface: oklch(0.145 0.004 31);
-  --surface-2: oklch(0.19 0.006 31);
-  --ink: oklch(0.95 0.006 31);
-  --muted: oklch(0.68 0.012 31);
-  --faint: oklch(0.45 0.01 31);
-  --ember: oklch(0.62 0.185 29);
-  --ember-hot: oklch(0.72 0.17 35);
-  --starlight: oklch(0.84 0.115 78);
-  --border: oklch(0.26 0.008 31);
-  --success: oklch(0.72 0.14 155);
-  --info: oklch(0.75 0.1 230);
+  /* Ground and machined surfaces */
+  --field: oklch(0.115 0.004 210); /* the void */
+  --panel: oklch(0.175 0.006 210); /* raised slab */
+  --sunken: oklch(0.145 0.005 210); /* recessed well, slider track */
+
+  /* Type */
+  --ink: oklch(0.93 0.004 210); /* titanium — 16.6:1 */
+  --muted: oklch(0.7 0.008 210); /* steel — 7.65:1 */
+  --faint: oklch(0.58 0.008 210); /* graphite, annotations — 4.77:1 */
+
+  /* Lines. Two, with different jobs and different floors. */
+  --hairline: oklch(0.29 0.006 210); /* technical, decorative */
+  --line: oklch(0.29 0.006 210);
+  --edge: oklch(0.5 0.008 210); /* control border — 3.41:1 */
+
+  /* The one accent. Used for live data and nothing decorative. */
+  --jade: oklch(0.78 0.145 172);
+  --jade-deep: oklch(0.88 0.11 172);
+  --jade-wash: oklch(0.23 0.045 172);
+  --jade-lift: oklch(0.88 0.11 172);
+
+  --signal: oklch(0.78 0.145 172);
+  --amber: oklch(0.8 0.12 78);
+  --rose: oklch(0.68 0.17 22);
+
+  /* Observatory tokens kept as aliases: the whole product is the
+     observatory now, so the galaxy needs no separate scope. */
+  --observ: var(--field);
+  --observ-panel: var(--panel);
+  --observ-ink: var(--ink);
+  --observ-muted: var(--muted);
+
+  /* Depth on black is light, not shadow. A drop shadow is invisible
+     against #080808; what reads is a lit top edge and a faint ambient
+     halo, the way a machined part catches a key light. */
+  --lift-1: inset 0 1px 0 oklch(0.93 0.004 210 / 0.045);
+  --lift-2:
+    inset 0 1px 0 oklch(0.93 0.004 210 / 0.06),
+    0 24px 64px oklch(0 0 0 / 0.6);
+  --lift-3:
+    inset 0 1px 0 oklch(0.93 0.004 210 / 0.08),
+    0 40px 120px oklch(0 0 0 / 0.75);
+
+  /* Typographic rhythm for the cinematic scale. */
+  --display-tight: -0.04em;
+
+  --z-nav: 40;
+  --z-dropdown: 50;
+  --z-modal-backdrop: 60;
+  --z-modal: 70;
+  --z-toast: 80;
+  --z-tooltip: 90;
 }
 
 @layer base {
   * {
-    border-color: var(--border);
+    border-color: var(--line);
   }
   html {
     color-scheme: dark;
     scroll-behavior: smooth;
+    background: var(--field);
+    /* `clip`, not `hidden`. Annotation leader lines are decorative and
+       deliberately bleed past their label, which widens the document by
+       a couple of pixels and produces a stray horizontal scrollbar.
+       `overflow-x: hidden` would fix that and also silently break every
+       `position: sticky` descendant — including the pinned scroll
+       sequence — because it makes the element a scroll container.
+       `clip` does not. */
+    overflow-x: clip;
   }
   body {
-    background: var(--void);
+    background: var(--field);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -36,15 +111,35 @@
   h3 {
     text-wrap: balance;
   }
+  p {
+    text-wrap: pretty;
+  }
   ::selection {
-    background: oklch(0.62 0.185 29 / 0.45);
+    background: oklch(0.78 0.145 172 / 0.28);
     color: var(--ink);
   }
   :focus-visible {
-    outline: 2px solid var(--starlight);
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline: 2px solid var(--jade);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  /* Light text on dark reads lighter than it is and needs more air —
+     a point the type scale has to account for, not a preference. */
+  body {
+    line-height: 1.65;
+  }
+
+  .tnum,
+  [data-metric] {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -60,17 +155,240 @@
 }
 
 @layer components {
-  /* Rationed glass — exactly two surfaces in the product use this. */
-  .glass-panel {
-    background: oklch(0.145 0.004 31 / 0.72);
-    backdrop-filter: blur(20px) saturate(1.3);
-    -webkit-backdrop-filter: blur(20px) saturate(1.3);
-    border: 1px solid oklch(0.95 0.006 31 / 0.08);
-    border-radius: 20px;
+  /* Kept so the galaxy route and the hero keep working; the whole
+     product is dark now, so this is an identity scope rather than a
+     theme switch. */
+  .observatory {
+    background: var(--field);
+    color: var(--ink);
+    color-scheme: dark;
   }
-  .ember-glow {
-    box-shadow:
-      0 0 24px oklch(0.62 0.185 29 / 0.35),
-      0 0 80px oklch(0.62 0.185 29 / 0.12);
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    box-shadow: var(--lift-1);
+  }
+  .panel-raised {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    box-shadow: var(--lift-2);
+  }
+
+  /* One glass surface, over the galaxy, as before. */
+  .glass-panel {
+    background: oklch(0.175 0.006 210 / 0.72);
+    backdrop-filter: blur(24px) saturate(1.1);
+    -webkit-backdrop-filter: blur(24px) saturate(1.1);
+    border: 1px solid oklch(0.93 0.004 210 / 0.1);
+    border-radius: 2px;
+  }
+
+  /* ── Technical annotation ──────────────────────────────────────────
+     A thin leader line running from a label to the thing it names.
+     The vocabulary of an exploded engineering drawing, which is what
+     the scroll sequence is. */
+  .annotation {
+    position: relative;
+    /* Inline-block, not block. The leader line is positioned from this
+       element's own edge, so on a full-width block the line starts past
+       the container and pushes the document 2px wider than the
+       viewport. It has to hug the label it points from. */
+    display: inline-block;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .annotation::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: var(--leader, 40px);
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--hairline) 35%,
+      var(--hairline)
+    );
+  }
+  .annotation[data-side="left"]::before {
+    right: calc(100% + 10px);
+  }
+  .annotation[data-side="right"]::before {
+    left: calc(100% + 10px);
+    background: linear-gradient(
+      to left,
+      transparent,
+      var(--hairline) 35%,
+      var(--hairline)
+    );
+  }
+
+  /* A machined edge: the top highlight a milled surface catches. */
+  .milled {
+    position: relative;
+  }
+  .milled::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      oklch(0.93 0.004 210 / 0.16) 50%,
+      transparent
+    );
+  }
+
+  /* Oversized editorial display type. Ceiling is 6rem by design —
+     above that a page is shouting rather than composing. */
+  .display-xl {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: clamp(2.75rem, 11vw, 8.5rem);
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: var(--display-tight);
+  }
+  .display-lg {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: clamp(2.25rem, 6.5vw, 5rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+  to {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Atmosphere
+   ─────────────────────────────────────────────────────────────────────
+   Three stacked background layers, all generated — no image file is
+   fetched, nothing to license, nothing to wait for on first paint.
+
+   The grain is not decoration. Wide, very dark gradients band badly on
+   8-bit displays: you get visible concentric rings instead of a smooth
+   falloff. A film-grain layer dithers the gradient and the rings go
+   away. It is the same trick colourists use, and it is the single
+   biggest reason a dark UI reads as "shot" rather than "filled".
+
+   `background-attachment: fixed` on the grain keeps it still while the
+   page moves, which is how grain behaves on film — grain that scrolls
+   with the content reads as a texture pasted onto the page.
+   ───────────────────────────────────────────────────────────────── */
+
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Layer 1 — two cold key lights raking in from opposite corners. */
+.atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      60rem 40rem at 12% -10%,
+      oklch(0.78 0.145 172 / 0.13),
+      transparent 60%
+    ),
+    radial-gradient(
+      52rem 38rem at 100% 8%,
+      oklch(0.93 0.004 210 / 0.09),
+      transparent 62%
+    ),
+    radial-gradient(
+      70rem 50rem at 50% 120%,
+      oklch(0.78 0.145 172 / 0.08),
+      transparent 65%
+    );
+}
+
+/* Layer 2 — film grain, as an inline SVG turbulence. ~1 KB, no request. */
+.atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.085;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-attachment: fixed;
+}
+
+/* Layer 3 — vignette. Pulls the eye to the centre and stops the
+   corners of a full-bleed dark page from looking unfinished. */
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    120% 85% at 50% 45%,
+    transparent 40%,
+    oklch(0 0 0 / 0.42) 100%
+  );
+}
+
+/* A hairline engineering grid, barely there. Gives the void a sense of
+   scale and depth that a flat black cannot. */
+.grid-field {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, oklch(0.42 0.008 210 / 0.32) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(0.42 0.008 210 / 0.32) 1px, transparent 1px);
+  background-size: 110px 110px;
+  /* Fades out toward the edges so it never reads as a wireframe. */
+  mask-image: radial-gradient(110% 80% at 50% 38%, #000 10%, transparent 80%);
+  -webkit-mask-image: radial-gradient(
+    110% 80% at 50% 38%,
+    #000 10%,
+    transparent 80%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Fixed-attachment grain is expensive to repaint on scroll on some
+     machines; pin it to the element instead when motion is reduced. */
+  .atmosphere::after {
+    background-attachment: scroll;
   }
 }

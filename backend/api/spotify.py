@@ -29,6 +29,7 @@ from services.spotify_client import (
     exchange_refresh_token,
     stale_scopes,
 )
+from services.catalogue import ingest_artists
 from services.spotify_import import artwork_urls, build_summary
 
 logger = logging.getLogger("musicdna.spotify")
@@ -82,6 +83,10 @@ def import_demo(user: User = Depends(get_current_user)):
     for artist in summary["top_artists"]:
         artist["image"] = None
     summary["demo"] = True
+    # Sample artists are fictionalised stand-ins. Ingesting them would put
+    # artists nobody listens to into the shared catalogue and into every
+    # other user's recommendations, so the key is dropped, not consumed.
+    summary.pop("catalogue_entries", None)
     return summary
 
 
@@ -143,6 +148,22 @@ async def import_library(
         resolved_genres=resolved,
     )
     summary["genre_source"] = "resolver" if resolved else "none"
+
+    # Fold this account's artists into the shared catalogue before the
+    # profile is written. Without this the recommender draws only from the
+    # 118 seeded artists, so an account built on pop and Bollywood gets
+    # recommended ambient drone — and the galaxy shows a constellation of
+    # strangers. Ingestion is best-effort: a failure here must not cost the
+    # user their import, which is the expensive part.
+    try:
+        summary["catalogue"] = ingest_artists(
+            db, summary.get("catalogue_entries") or [], source=PROVIDER
+        )
+    except Exception:
+        logger.exception("catalogue ingestion failed; profile import continues")
+        summary["catalogue"] = {"added": 0, "updated": 0, "error": True}
+    summary.pop("catalogue_entries", None)
+
     persist_profile(db, user, summary, source=PROVIDER)
 
     conn.last_import_at = datetime.now(timezone.utc)
@@ -201,6 +222,14 @@ async def import_history(
         resolved_genres=resolved,
     )
     summary["history"] = history
+    try:
+        summary["catalogue"] = ingest_artists(
+            db, summary.get("catalogue_entries") or [], source="spotify-history"
+        )
+    except Exception:
+        logger.exception("catalogue ingestion failed; history import continues")
+        summary["catalogue"] = {"added": 0, "updated": 0, "error": True}
+    summary.pop("catalogue_entries", None)
     summary["sources"] = {
         "streaming_history_plays": history["stats"]["plays_counted"],
         "distinct_artists": history["stats"]["distinct_artists"],

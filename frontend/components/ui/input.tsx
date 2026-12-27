@@ -11,13 +11,13 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "h-10 w-full rounded-control border border-line bg-surface-2 px-3 text-sm text-ink",
+      "h-10 w-full rounded-control border border-line bg-sunken px-3 text-sm text-ink",
       "placeholder:text-muted",
       "transition-colors duration-150",
-      "hover:border-faint",
-      "focus:border-faint focus:outline-none focus-visible:outline-2 focus-visible:outline-starlight",
+      "hover:border-edge",
+      "focus:border-edge focus:outline-none focus-visible:outline-2 focus-visible:outline-jade",
       "disabled:cursor-not-allowed disabled:opacity-50",
-      "aria-[invalid=true]:border-ember",
+      "aria-[invalid=true]:border-jade",
       className,
     )}
     {...props}
@@ -32,9 +32,9 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "w-full rounded-control border border-line bg-surface-2 px-3 py-2 text-sm text-ink",
+      "w-full rounded-control border border-line bg-sunken px-3 py-2 text-sm text-ink",
       "placeholder:text-muted transition-colors duration-150",
-      "hover:border-faint focus:border-faint focus:outline-none focus-visible:outline-2 focus-visible:outline-starlight",
+      "hover:border-edge focus:border-edge focus:outline-none focus-visible:outline-2 focus-visible:outline-jade",
       "disabled:cursor-not-allowed disabled:opacity-50",
       className,
     )}
